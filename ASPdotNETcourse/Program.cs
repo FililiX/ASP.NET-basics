@@ -7,7 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers(options =>
 {
     options.ReturnHttpNotAcceptable = true;
-}).AddXmlDataContractSerializerFormatters();
+}).AddNewtonsoftJson()
+  .AddXmlDataContractSerializerFormatters();
 
 builder.Services.AddOpenApi(); // creates the API documentation
 builder.Services.AddSingleton<FileExtensionContentTypeProvider>(); // allows us to get right content type (text, image, pdf...)

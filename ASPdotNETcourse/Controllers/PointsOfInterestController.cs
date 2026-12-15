@@ -1,4 +1,5 @@
 ﻿using ASPdotNETcourse.Models;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ASPdotNETcourse.Controllers
@@ -93,6 +94,48 @@ namespace ASPdotNETcourse.Controllers
 
             existingPointOfInterest.Name = pointOfInterest.Name;
             existingPointOfInterest.Description = pointOfInterest.Description;
+
+            return NoContent();
+        }
+
+        [HttpPatch("{pointofinterestid}")]
+        public ActionResult PartiallyUpdatePointOfInterest(
+            int cityId, int pointOfInterestId, JsonPatchDocument<PointOfInterestUpdate> patchDocument)
+        {
+            // Validate
+            var city = CitiesDataStore.Current.Cities.FirstOrDefault(c => c.Id == cityId);
+            if (city == null)
+            {
+                return NotFound();
+            }
+
+            var existingPOI = city.PointsOfInterest
+                .FirstOrDefault(p => p.Id == pointOfInterestId);
+            if (existingPOI == null)
+            {
+                return NotFound(); // In case the point of interest id does not match.
+            }
+
+            // now because I am using the PointOfInterestUpdate I need to find a corresponding PointOfInterest since thats the model.
+            // I am doing this because otherwise I'd have to check if the Id is not being edited in the patch... Which honestly I prefer I think
+            var POIToPatch = new PointOfInterestUpdate(existingPOI);
+
+            // apply patch send MODEL STATE! To check consistency.
+            patchDocument.ApplyTo(POIToPatch, ModelState);
+
+            // The patch may have fucked the object, this is why we check this. 
+            if (!ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+
+            if (!TryValidateModel(POIToPatch))
+            {
+                return BadRequest(ModelState);
+            }
+
+            existingPOI.Name = POIToPatch.Name;
+            existingPOI.Description = POIToPatch.Description;
 
             return NoContent();
         }

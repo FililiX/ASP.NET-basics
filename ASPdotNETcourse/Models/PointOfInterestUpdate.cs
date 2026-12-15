@@ -10,5 +10,11 @@ namespace ASPdotNETcourse.Models
 
         [MaxLength(128)]
         public string? Description { get; set; }
+
+        public PointOfInterestUpdate(PointOfInterestDto poi)
+        {
+            Name = poi.Name;
+            Description = poi.Description;
+        }
     }
 }
