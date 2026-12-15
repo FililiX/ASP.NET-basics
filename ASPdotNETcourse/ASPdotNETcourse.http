@@ -1,0 +1,11 @@
+@ASPdotNETcourse_HostAddress = http://localhost:5174
+
+GET {{ASPdotNETcourse_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{ASPdotNETcourse_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
