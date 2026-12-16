@@ -139,5 +139,24 @@ namespace ASPdotNETcourse.Controllers
 
             return NoContent();
         }
+
+        [HttpDelete("{pointofinterestid}")]
+        public ActionResult DeletePointOfInterest(int cityId, int pointOfInterestId)
+        {
+            var city = CitiesDataStore.Current.Cities.FirstOrDefault(c => c.Id == cityId);
+            if (city == null)
+            {
+                return NotFound();
+            }
+
+            var existingPOI = city.PointsOfInterest.FirstOrDefault(p => p.Id == pointOfInterestId);
+            if (existingPOI == null)
+            {
+                return NotFound();
+            }
+
+            city.PointsOfInterest.Remove(existingPOI);
+            return NoContent();
+        }
     }
 }
