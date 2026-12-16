@@ -8,6 +8,13 @@ namespace ASPdotNETcourse.Controllers
     [ApiController]
     public class PointsOfInterestController : ControllerBase
     {
+        private ILogger<PointsOfInterestController> logger;
+
+        public PointsOfInterestController(ILogger<PointsOfInterestController> logger)
+        {
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
+
         [HttpGet]
         public ActionResult<IEnumerable<PointOfInterestDto>> GetPointsOfInterest(int cityId)
         {
@@ -28,6 +35,7 @@ namespace ASPdotNETcourse.Controllers
                 .FirstOrDefault(c => c.Id == cityId);
             if (city == null)
             {
+                logger.LogInformation($"City with id {cityId} was not found.");
                 return NotFound(); // In case the parent city with an id like this does not exist.
             }
 
